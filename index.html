@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Stickers</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Ubuntu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input{
+            width: 300px;
+            height: 30px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 5px;
+            font-size: large;
+        }
+
+        h2{
+            text-align: center;
+            font-size: 40px;
+            color: rgb(84, 84, 199)
+
+        }
+
+        button{
+            width: 100px;
+            height: 30px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 5px;
+            font-size: large;
+
+            &:hover{
+                cursor: pointer;
+                background-color: #ccc;
+            }
+        }
+
+        img{
+            width: 100px;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .results{
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Buscador de Stickers</h2>
+        <input type="search" placeholder="Pepiño Mauriño...">
+        <button>Buscar</button>
+        <div class="results"></div>
+    </div>
+</body>
+<script>
+    const api_key = 'QXWdpCiZHX2MEsSnVfy3jV5LwsIXU9JE'
+    const input = document.querySelector('input')
+    const button = document.querySelector('button')
+    const container = document.querySelector('.container')
+    const results = document.querySelector('.results')
+    const url = 'https://api.giphy.com/v1/stickers/search?api_key=' + api_key + '&q='
+
+    const mostrarStickers = () => {
+        results.innerHTML = ''
+        fetch(url + input.value)
+            .then(response => {
+                const h2 = document.createElement('h2')
+                h2.textContent = "Buscando"
+                results.appendChild(h2)
+                return response.json()
+            })
+            .then(data => {
+                results.innerHTML = ''
+                if (input.value === '' || data.data.length === 0) {
+                    const p = document.createElement('p')
+                    p.textContent = 'No se encontraron resultados'
+                    results.appendChild(p)
+                    return
+                }
+                data.data.forEach(sticker => {
+                    const img = document.createElement('img')
+                    img.src = sticker.images.original.url
+                    results.appendChild(img)
+                })
+                input.value = ''
+            })
+    }
+
+    button.addEventListener('click', () => {
+        mostrarStickers()
+    })
+
+    input.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') {
+            mostrarStickers()
+        }
+    })
+</script>
+</html>
